@@ -16,6 +16,27 @@ export async function sendReportEmail(
   await sendReportEmailFlow(input);
 }
 
+const emailPrompt = ai.definePrompt({
+    name: 'sendReportEmailPrompt',
+    input: { schema: SendReportEmailInputSchema },
+    prompt: `
+        You are an email dispatch service. Send the following email:
+        To: {{{recipient}}}
+        Subject: New Heritage Watch Report for {{{siteName}}} [Priority: {{{priority}}}]
+
+        A new report has been submitted for {{{siteName}}}.
+
+        Priority: {{{priority}}}
+        Reason: {{{reason}}}
+
+        Report Details:
+        "{{{reportText}}}"
+
+        Please review this report in the dashboard.
+      `,
+});
+
+
 const sendReportEmailFlow = ai.defineFlow(
   {
     name: 'sendReportEmailFlow',
@@ -23,25 +44,6 @@ const sendReportEmailFlow = ai.defineFlow(
     outputSchema: z.void(),
   },
   async (input) => {
-    const { recipient, siteName, reportText, priority, reason } = input;
-
-    await ai.generate({
-      prompt: `
-        You are an email dispatch service. Send the following email:
-        To: ${recipient}
-        Subject: New Heritage Watch Report for ${siteName} [Priority: ${priority}]
-
-        A new report has been submitted for ${siteName}.
-
-        Priority: ${priority}
-        Reason: ${reason}
-
-        Report Details:
-        "${reportText}"
-
-        Please review this report in the dashboard.
-      `,
-      model: 'googleai/gemini-2.5-flash',
-    });
+    await emailPrompt(input);
   }
 );

@@ -16,6 +16,26 @@ export async function sendReportEmail(
   await sendReportEmailFlow(input);
 }
 
+const emailPrompt = ai.definePrompt({
+  name: 'sendReportEmailPrompt',
+  input: { schema: SendReportEmailInputSchema },
+  prompt: `
+  "Email" sent:
+  To: {{{recipient}}}
+  Subject: New Heritage Watch Report for {{{siteName}}} [Priority: {{{priority}}}]
+
+  A new report has been submitted for {{{siteName}}}.
+
+  Priority: {{{priority}}}
+  Reason: {{{reason}}}
+
+  Report Details:
+  "{{{reportText}}}"
+
+  Please review this report in the dashboard.
+`,
+});
+
 const sendReportEmailFlow = ai.defineFlow(
   {
     name: 'sendReportEmailFlow',
@@ -23,20 +43,7 @@ const sendReportEmailFlow = ai.defineFlow(
     outputSchema: z.void(),
   },
   async (input) => {
-    console.log(`
-        "Email" sent:
-        To: ${input.recipient}
-        Subject: New Heritage Watch Report for ${input.siteName} [Priority: ${input.priority}]
-
-        A new report has been submitted for ${input.siteName}.
-
-        Priority: ${input.priority}
-        Reason: ${input.reason}
-
-        Report Details:
-        "${input.reportText}"
-
-        Please review this report in the dashboard.
-      `);
+    const { text } = await emailPrompt(input);
+    console.log(text);
   }
 );

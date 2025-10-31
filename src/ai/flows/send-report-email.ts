@@ -24,46 +24,46 @@ const sendReportEmailFlow = ai.defineFlow(
     outputSchema: z.void(),
   },
   async (input) => {
-    if (!process.env.RESEND_API_KEY) {
-      console.log('RESEND_API_KEY is not set. Skipping email sending and logging to console.');
-      console.log('Email content:');
-      console.log(`To: ${input.recipient}`);
-      console.log(`Subject: New Heritage Watch Report for ${input.siteName} [Priority: ${input.priority}]`);
-      console.log(`Body: A new report has been submitted for ${input.siteName}.
-      
-Priority: ${input.priority}
-Reason: ${input.reason}
-Report Details: "${input.reportText}"
+    const { recipient, siteName, priority, reason, reportText } = input;
 
-Please review this report in the dashboard.`);
-      return;
-    }
+    // From address must be from a verified domain in Resend.
+    // 'onboarding@resend.dev' is a special address for development.
+    const fromAddress = 'Heritage Watch <onboarding@resend.dev>';
+    const subject = `New Heritage Watch Report for ${siteName} [Priority: ${priority}]`;
+    const body = `A new report has been submitted for ${siteName}.
 
-    const resend = new Resend(process.env.RESEND_API_KEY);
-
-    const subject = `New Heritage Watch Report for ${input.siteName} [Priority: ${input.priority}]`;
-    const body = `A new report has been submitted for ${input.siteName}.
-
-Priority: ${input.priority}
-Reason: ${input.reason}
+Priority: ${priority}
+Reason: ${reason}
 
 Report Details:
-"${input.reportText}"
+"${reportText}"
 
 Please review this report in the dashboard.`;
 
+    if (!process.env.RESEND_API_KEY) {
+      console.log('RESEND_API_KEY is not set. Skipping email sending and logging to console instead.');
+      console.log('--- Email Content ---');
+      console.log(`To: ${recipient}`);
+      console.log(`From: ${fromAddress}`);
+      console.log(`Subject: ${subject}`);
+      console.log(`Body: ${body}`);
+      console.log('---------------------');
+      return;
+    }
+
     try {
+      const resend = new Resend(process.env.RESEND_API_KEY);
       await resend.emails.send({
-        from: 'Heritage Watch <onboarding@resend.dev>', // You must verify a domain with Resend to use a custom 'from' address.
-        to: input.recipient,
+        from: fromAddress,
+        to: recipient,
         subject: subject,
         text: body,
       });
-      console.log('Report email sent successfully.');
+      console.log('Report email sent successfully via Resend.');
     } catch (error) {
-      console.error('Failed to send email:', error);
-      // We will not throw an error here, so the user experience is not interrupted.
-      // The report is still saved.
+      console.error('Failed to send email via Resend:', error);
+      // We are choosing not to throw an error here to prevent interrupting the user experience.
+      // The primary action (saving the report) is considered successful.
     }
   }
 );

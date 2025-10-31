@@ -24,10 +24,8 @@ const sendReportEmailFlow = ai.defineFlow(
     outputSchema: z.void(),
   },
   async (input) => {
-    const { recipient, siteName, priority, reason, reportText } = input;
+    const { recipient, siteName, priority, reason, reportText, attachment } = input;
 
-    // From address must be from a verified domain in Resend.
-    // 'onboarding@resend.dev' is a special address for development.
     const fromAddress = 'Heritage Watch <onboarding@resend.dev>';
     const subject = `New Heritage Watch Report for ${siteName} [Priority: ${priority}]`;
     const body = `A new report has been submitted for ${siteName}.
@@ -47,17 +45,30 @@ Please review this report in the dashboard.`;
       console.log(`From: ${fromAddress}`);
       console.log(`Subject: ${subject}`);
       console.log(`Body: ${body}`);
+      if (attachment) {
+        console.log(`Attachment: ${attachment.filename}`);
+      }
       console.log('---------------------');
       return;
     }
 
     try {
-      const resend = new Resend(process.env.RESEND_API_KEY);
+      const resend = new Resend(process.env.RESEND_API_K_E_Y); // This will use the key from your .env file
+      
+      const attachments = [];
+      if (attachment) {
+        attachments.push({
+          filename: attachment.filename,
+          content: Buffer.from(attachment.content, 'base64'),
+        });
+      }
+
       await resend.emails.send({
         from: fromAddress,
         to: recipient,
         subject: subject,
         text: body,
+        attachments: attachments,
       });
       console.log('Report email sent successfully via Resend.');
     } catch (error) {

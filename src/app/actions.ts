@@ -8,6 +8,7 @@ import { z } from 'zod';
 const formSchema = z.object({
   reportText: z.string().min(10, 'Report must be at least 10 characters long.'),
   siteId: z.string(),
+  reportFile: z.instanceof(File).optional(),
 });
 
 type PriorityLevel = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
@@ -19,6 +20,12 @@ export type FormState = {
   status: 'success' | 'error' | 'idle';
 };
 
+async function fileToDataURI(file: File) {
+  const arrayBuffer = await file.arrayBuffer();
+  const buffer = Buffer.from(arrayBuffer);
+  return `data:${file.type};base64,${buffer.toString('base64')}`;
+}
+
 export async function submitReportAction(
   prevState: FormState,
   formData: FormData
@@ -26,6 +33,7 @@ export async function submitReportAction(
   const validatedFields = formSchema.safeParse({
     reportText: formData.get('reportText'),
     siteId: formData.get('siteId'),
+    reportFile: formData.get('reportFile'),
   });
 
   if (!validatedFields.success) {
@@ -37,21 +45,34 @@ export async function submitReportAction(
     };
   }
 
-  const { reportText, siteId } = validatedFields.data;
+  const { reportText, siteId, reportFile } = validatedFields.data;
   const site = sites.find((s) => s.id === siteId);
 
   try {
-    const result = await prioritizeUserReports({ reportText });
+    const aiInput: { reportText: string; reportFiles?: string[] } = {
+      reportText,
+    };
+    let attachment;
+
+    if (reportFile && reportFile.size > 0) {
+      const dataUri = await fileToDataURI(reportFile);
+      aiInput.reportFiles = [dataUri];
+      attachment = {
+        filename: reportFile.name,
+        content: dataUri.split(',')[1],
+      };
+    }
+
+    const result = await prioritizeUserReports(aiInput);
 
     if (site) {
-      // The sendReportEmail flow is now designed to handle sending the email.
-      // It will use the RESEND_API_KEY from your .env file.
       await sendReportEmail({
         recipient: 'dolphineclass2024@gmail.com',
         siteName: site.name,
         reportText,
         priority: result.priority,
         reason: result.reason,
+        attachment,
       });
     }
 
@@ -63,7 +84,6 @@ export async function submitReportAction(
     };
   } catch (error) {
     console.error('Error in submitReportAction:', error);
-    // Provide a more specific error message if possible
     const errorMessage =
       error instanceof Error ? error.message : 'An unknown error occurred.';
     return {

@@ -1,8 +1,8 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import { submitReportAction, type FormState } from '@/app/actions';
-import { useEffect, useRef, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
@@ -64,7 +64,7 @@ function SubmitButton() {
 }
 
 export default function ReportForm({ siteId }: { siteId: string }) {
-  const [state, formAction] = useFormState(submitReportAction, initialState);
+  const [state, formAction] = useActionState(submitReportAction, initialState);
   const [showDialog, setShowDialog] = useState(false);
   const [fileName, setFileName] = useState('');
   const formRef = useRef<HTMLFormElement>(null);

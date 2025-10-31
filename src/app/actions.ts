@@ -59,7 +59,7 @@ export async function submitReportAction(
       aiInput.reportFiles = [dataUri];
       attachment = {
         filename: reportFile.name,
-        content: dataUri.split(',')[1],
+        content: dataUri.split(',')[1], // Pass only the base64 content
       };
     }
 

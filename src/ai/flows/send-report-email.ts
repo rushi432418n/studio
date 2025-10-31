@@ -53,13 +53,13 @@ Please review this report in the dashboard.`;
     }
 
     try {
-      const resend = new Resend(process.env.RESEND_API_K_E_Y); // This will use the key from your .env file
+      const resend = new Resend(process.env.RESEND_API_KEY);
       
       const attachments = [];
       if (attachment) {
         attachments.push({
           filename: attachment.filename,
-          content: Buffer.from(attachment.content, 'base64'),
+          content: attachment.content, // Pass base64 string directly
         });
       }
 

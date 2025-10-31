@@ -59,7 +59,8 @@ Please review this report in the dashboard.`;
       if (attachment?.content) {
         attachments.push({
           filename: attachment.filename,
-          content: Buffer.from(attachment.content, 'base64'), // Correctly use a Buffer
+          // This is the critical fix: converting the Base64 string to a Buffer.
+          content: Buffer.from(attachment.content, 'base64'),
         });
       }
 

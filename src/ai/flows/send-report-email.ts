@@ -59,7 +59,7 @@ Please review this report in the dashboard.`;
       if (attachment?.content) {
         attachments.push({
           filename: attachment.filename,
-          content: attachment.content, // Pass base64 string directly
+          content: Buffer.from(attachment.content, 'base64'), // Correctly use a Buffer
         });
       }
 
@@ -68,7 +68,7 @@ Please review this report in the dashboard.`;
         to: recipient,
         subject: subject,
         text: body,
-        attachments: attachments,
+        attachments: attachments.length > 0 ? attachments : undefined,
       });
       console.log('Report email sent successfully via Resend.');
     } catch (error) {

@@ -44,6 +44,8 @@ const sendReportEmailFlow = ai.defineFlow(
   },
   async (input) => {
     const { text } = await emailPrompt(input);
+    // In a real app, you would integrate an email sending service here.
+    // For now, we'll just log the generated email content to the console.
     console.log(text);
   }
 );

@@ -58,4 +58,24 @@ export const sites: WorldHeritageSite[] = [
       'The Taj Mahal is an ivory-white marble mausoleum on the southern bank of the river Yamuna in the Indian city of Agra. It was commissioned in 1632 by the Mughal emperor Shah Jahan (reigned from 1628 to 1658) to house the tomb of his favourite wife, Mumtaz Mahal; it also houses the tomb of Shah Jahan himself. The tomb is the centrepiece of a 17-hectare (42-acre) complex, which includes a mosque and a guest house, and is set in formal gardens bounded on three sides by a crenellated wall.',
     imageId: 'taj-mahal-india',
   },
+  {
+    id: 'ellora-caves',
+    name: 'Ellora Caves',
+    location: 'Maharashtra, India',
+    description:
+      'One of the largest rock-cut Hindu temple cave complexes in the world.',
+    longDescription:
+      'Ellora is a UNESCO World Heritage Site located in the Aurangabad district of Maharashtra, India. It is one of the largest rock-cut Hindu temple cave complexes in the world, featuring Hinduism, Buddhism and Jainism artwork, dating from the 600–1000 CE period.',
+    imageId: 'ellora-caves',
+  },
+  {
+    id: 'ajanta-caves',
+    name: 'Ajanta Caves',
+    location: 'Maharashtra, India',
+    description:
+      'Buddhist cave monuments which date from the 2nd century BCE to about 480 CE.',
+    longDescription:
+      'The Ajanta Caves are approximately 30 rock-cut Buddhist cave monuments which date from the 2nd century BCE to about 480 CE in Aurangabad district of Maharashtra state of India. The caves include paintings and rock-cut sculptures described as among the finest surviving examples of ancient Indian art, particularly expressive paintings that present emotions through gesture, pose and form.',
+    imageId: 'ajanta-caves',
+  },
 ];

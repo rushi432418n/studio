@@ -1,6 +1,8 @@
 'use server';
 
 import { prioritizeUserReports } from '@/ai/flows/prioritize-user-reports';
+import { sendReportEmail } from '@/ai/flows/send-report-email';
+import { sites } from '@/lib/data';
 import { z } from 'zod';
 
 const formSchema = z.object({
@@ -35,12 +37,22 @@ export async function submitReportAction(
     };
   }
 
-  // The AI flow can accept file URLs, but since we don't have a file storage
-  // service implemented, we will only pass the report text for prioritization.
-  const { reportText } = validatedFields.data;
+  const { reportText, siteId } = validatedFields.data;
+  const site = sites.find((s) => s.id === siteId);
 
   try {
     const result = await prioritizeUserReports({ reportText });
+
+    if (site) {
+        await sendReportEmail({
+            recipient: 'dolphineclass2024@gmail.com',
+            siteName: site.name,
+            reportText,
+            priority: result.priority,
+            reason: result.reason,
+        });
+    }
+
     return {
       message: 'Report submitted successfully and prioritized.',
       priority: result.priority as PriorityLevel,
@@ -48,15 +60,13 @@ export async function submitReportAction(
       status: 'success',
     };
   } catch (error) {
-    console.error('AI Prioritization Error:', error);
+    console.error('AI Processing Error:', error);
     return {
       message:
-        'Your report was submitted, but we encountered an error during AI prioritization. Our team will review it manually.',
-      // We can still return success, as the report is "submitted" conceptually
-      // but the AI part failed. Let's return a partial success state to the user.
+        'Your report was submitted, but we encountered an error during AI processing. Our team will review it manually.',
       status: 'success',
       priority: 'MEDIUM',
-      reason: 'Could not determine priority automatically. Flagged for manual review.'
+      reason: 'Could not determine priority or send notification automatically. Flagged for manual review.'
     };
   }
 }

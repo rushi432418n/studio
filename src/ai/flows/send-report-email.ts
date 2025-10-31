@@ -56,7 +56,7 @@ Please review this report in the dashboard.`;
       const resend = new Resend(process.env.RESEND_API_KEY);
       
       const attachments = [];
-      if (attachment) {
+      if (attachment?.content) {
         attachments.push({
           filename: attachment.filename,
           content: attachment.content, // Pass base64 string directly
@@ -75,6 +75,10 @@ Please review this report in the dashboard.`;
       console.error('Failed to send email via Resend:', error);
       // We are choosing not to throw an error here to prevent interrupting the user experience.
       // The primary action (saving the report) is considered successful.
+      // For debugging, we can re-throw in a dev environment.
+      if (process.env.NODE_ENV === 'development') {
+        throw new Error(`Failed to send email: ${(error as Error).message}`);
+      }
     }
   }
 );

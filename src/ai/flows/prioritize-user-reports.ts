@@ -18,7 +18,7 @@ const PrioritizeUserReportsInputSchema = z.object({
   reportFiles: z
     .array(z.string())
     .optional()
-    .describe('Array of file URLs attached to the report (JPG, MP4).'),
+    .describe('Array of filenames attached to the report. The content is not included, just the names.'),
 });
 export type PrioritizeUserReportsInput = z.infer<
   typeof PrioritizeUserReportsInputSchema
@@ -54,17 +54,17 @@ const prioritizeUserReportsPrompt = ai.definePrompt({
   name: 'prioritizeUserReportsPrompt',
   input: {schema: PrioritizeUserReportsInputSchema},
   output: {schema: PrioritizeUserReportsOutputSchema},
-  prompt: `You are an expert moderator responsible for prioritizing user-submitted reports about World Heritage Sites. Analyze the report text and attached files (if any) to determine the urgency and impact of the reported issue. Assign a priority level (CRITICAL, HIGH, MEDIUM, LOW) and provide a brief explanation for your decision.
+  prompt: `You are an expert moderator responsible for prioritizing user-submitted reports about World Heritage Sites. Analyze the report text and the names of attached files (if any) to determine the urgency and impact of the reported issue. Assign a priority level (CRITICAL, HIGH, MEDIUM, LOW) and provide a brief explanation for your decision. Note that you only receive the filename, not the file content itself.
 
 Report Text: {{{reportText}}}
-Attached Files: {{#each reportFiles}}{{{this}}} {{/each}}
+Attached Filenames: {{#each reportFiles}}{{{this}}} {{/each}}
 
 Consider the following factors when determining priority:
 - Imminent threats to the site's integrity (e.g., vandalism, natural disasters).
 - Potential for irreversible damage or loss of cultural/historical value.
 - Impact on visitor safety and experience.
 - Frequency and severity of similar reports.
-- Clarity and detail of the report.
+- Clarity and detail of the report. A report with an attached image or video (e.g. .jpg, .mp4) might be more credible.
 
 Ensure that the priority and reason are consistent with the provided information.`,
 });
@@ -76,6 +76,8 @@ const prioritizeUserReportsFlow = ai.defineFlow(
     outputSchema: PrioritizeUserReportsOutputSchema,
   },
   async input => {
+    // To save costs and complexity, we are not sending the image data to the model.
+    // The model will prioritize based on text and the fact a file is present.
     const {output} = await prioritizeUserReportsPrompt(input);
     return output!;
   }

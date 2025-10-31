@@ -20,10 +20,10 @@ export type FormState = {
   status: 'success' | 'error' | 'idle';
 };
 
-async function fileToDataURI(file: File) {
+async function fileToBase64(file: File): Promise<string> {
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
-  return `data:${file.type};base64,${buffer.toString('base64')}`;
+  return buffer.toString('base64');
 }
 
 export async function submitReportAction(
@@ -49,21 +49,25 @@ export async function submitReportAction(
   const site = sites.find((s) => s.id === siteId);
 
   try {
+    // The AI flow for prioritization doesn't need the file content, only the fact that it exists.
+    // We can simplify by just passing the filename for context.
     const aiInput: { reportText: string; reportFiles?: string[] } = {
       reportText,
     };
-    let attachment;
-
     if (reportFile && reportFile.size > 0) {
-      const dataUri = await fileToDataURI(reportFile);
-      aiInput.reportFiles = [dataUri];
-      attachment = {
-        filename: reportFile.name,
-        content: dataUri.split(',')[1], // Pass only the base64 content
-      };
+      aiInput.reportFiles = [reportFile.name];
     }
 
     const result = await prioritizeUserReports(aiInput);
+    
+    let attachment;
+    if (reportFile && reportFile.size > 0) {
+      const fileContent = await fileToBase64(reportFile);
+      attachment = {
+        filename: reportFile.name,
+        content: fileContent,
+      };
+    }
 
     if (site) {
       await sendReportEmail({

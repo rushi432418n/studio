@@ -4,20 +4,11 @@
  * @fileOverview A flow that sends an email notification for a user report.
  *
  * - sendReportEmail - A function that sends an email with the report details.
- * - SendReportEmailInput - The input type for the sendReportEmail function.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-
-export const SendReportEmailInputSchema = z.object({
-  recipient: z.string().email().describe('The email address of the recipient.'),
-  siteName: z.string().describe('The name of the heritage site.'),
-  reportText: z.string().describe('The content of the user report.'),
-  priority: z.string().describe('The priority of the report.'),
-  reason: z.string().describe('The reason for the priority.'),
-});
-export type SendReportEmailInput = z.infer<typeof SendReportEmailInputSchema>;
+import { SendReportEmailInputSchema, type SendReportEmailInput } from '@/ai/schemas/send-report-email';
 
 export async function sendReportEmail(
   input: SendReportEmailInput

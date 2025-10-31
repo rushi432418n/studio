@@ -117,9 +117,6 @@ export default function ReportForm({ siteId }: { siteId: string }) {
           )}
         </div>
         <SubmitButton />
-        {state.status === 'error' && state.message && (
-          <p className="text-sm font-medium text-destructive">{state.message}</p>
-        )}
       </form>
 
       <AlertDialog open={showDialog} onOpenChange={setShowDialog}>

@@ -44,13 +44,15 @@ export async function submitReportAction(
     const result = await prioritizeUserReports({ reportText });
 
     if (site) {
-        await sendReportEmail({
-            recipient: 'dolphineclass2024@gmail.com',
-            siteName: site.name,
-            reportText,
-            priority: result.priority,
-            reason: result.reason,
-        });
+      // The sendReportEmail flow is now designed to handle sending the email.
+      // It will use the RESEND_API_KEY from your .env file.
+      await sendReportEmail({
+        recipient: 'dolphineclass2024@gmail.com',
+        siteName: site.name,
+        reportText,
+        priority: result.priority,
+        reason: result.reason,
+      });
     }
 
     return {
@@ -60,13 +62,13 @@ export async function submitReportAction(
       status: 'success',
     };
   } catch (error) {
-    console.error('AI Processing Error:', error);
+    console.error('Error in submitReportAction:', error);
+    // Provide a more specific error message if possible
+    const errorMessage =
+      error instanceof Error ? error.message : 'An unknown error occurred.';
     return {
-      message:
-        'Your report was submitted, but we encountered an error during AI processing. Our team will review it manually.',
-      status: 'success',
-      priority: 'MEDIUM',
-      reason: 'Could not determine priority or send notification automatically. Flagged for manual review.'
+      message: `An error occurred during processing: ${errorMessage}`,
+      status: 'error',
     };
   }
 }
